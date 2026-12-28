@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafarWeekend — 2 to 3 Day Family &amp; Short Getaways</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --mx: 50%;
+      --my: 30%;
+      --accent: #15803d;
+    }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      color: #1e293b;
+      position: relative;
+      overflow-x: hidden;
+      background:
+        radial-gradient(680px circle at var(--mx) var(--my), rgba(250, 204, 21, 0.24), transparent 60%),
+        linear-gradient(135deg, #f4f9e8 0%, #eef6ea 52%, #dff0d8 100%);
+      transition: background 0.4s ease;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header, .page-shell, footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      background:
+        linear-gradient(135deg, rgba(20, 83, 45, 0.84), rgba(161, 98, 7, 0.72)),
+        url("https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
+      color: #fff;
+      padding: 32px 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(20, 83, 45, 0.22);
+    }
+    .header-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .header-btn {
+      border: 1px solid rgba(254, 240, 138, 0.65);
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .header-btn:hover {
+      background: rgba(254, 240, 138, 0.26);
+      transform: translateY(-1px);
+    }
+
+    .page-shell {
+      display: grid;
+      grid-template-columns: minmax(235px, 1fr) minmax(0, 1180px) minmax(235px, 1fr);
+      gap: 20px;
+      align-items: start;
+      padding: 24px 16px 40px;
+    }
+
+    .side-rail {
+      position: sticky;
+      top: 20px;
+      min-height: calc(100vh - 40px);
+      border-radius: 18px;
+      padding: 20px 16px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(254, 240, 138, 0.45);
+      box-shadow: 0 16px 36px rgba(20, 83, 45, 0.18);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .side-rail:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 22px 44px rgba(20, 83, 45, 0.26);
+    }
+    .side-rail.left-rail {
+      background:
+        linear-gradient(180deg, rgba(20, 83, 45, 0.62) 0%, rgba(15, 23, 42, 0.8) 100%),
+        url("https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&w=900&q=80") center/cover no-repeat;
+    }
+    .side-rail.right-rail {
+      background:
+        linear-gradient(180deg, rgba(20, 83, 45, 0.62) 0%, rgba(15, 23, 42, 0.8) 100%),
+        url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80") center/cover no-repeat;
+    }
+    .quote-card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(254, 240, 138, 0.35);
+      border-radius: 14px;
+      padding: 13px;
+    }
+    .quote-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center top;
+      border: 2px solid rgba(254, 240, 138, 0.85);
+      background: #14532d;
+      flex-shrink: 0;
+    }
+    .side-rail blockquote {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      font-style: italic;
+      color: #fefce8;
+    }
+    .side-rail small {
+      display: block;
+      font-size: 10.5px;
+      letter-spacing: 0.4px;
+      color: #fde047;
+      text-transform: uppercase;
+    }
+
+    /* Bottom cartoon pointers aimed toward Book Now */
+    .rail-pointer {
+      margin-top: auto;
+      padding: 11px 12px;
+      border-radius: 16px;
+      background: rgba(20, 83, 45, 0.86);
+      border: 1px solid rgba(254, 240, 138, 0.65);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+    }
+    .rail-pointer.right-pointer {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+    .rail-pointer svg {
+      width: 78px;
+      height: 64px;
+      flex-shrink: 0;
+      animation: nudgeRight 2.2s ease-in-out infinite;
+    }
+    .rail-pointer.right-pointer svg {
+      animation: nudgeLeft 2.2s ease-in-out infinite;
+    }
+    .rail-pointer-copy {
+      min-width: 0;
+      flex: 1;
+    }
+    .rail-pointer strong {
+      display: block;
+      font-size: 12px;
+      color: #fef08a;
+      line-height: 1.25;
+    }
+    .rail-pointer span {
+      display: block;
+      font-size: 11px;
+      color: #f0fdf4;
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+    .pointer-chip {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #fef08a;
+      color: #14532d;
+      white-space: nowrap;
+    }
+    @keyframes nudgeRight {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(4px); }
+    }
+    @keyframes nudgeLeft {
+      0%, 100% { transform: translateX(0); }
+      50% { transform: translateX(-4px); }
+    }
+
+    @media (max-width: 1180px) {
+      .page-shell { grid-template-columns: 1fr; }
+      .side-rail { display: none; }
+    }
+
+    .container {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .filters button {
+      border: 1px solid #86efac;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(4px);
+      color: #14532d;
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .filters button:hover {
+      border-color: #ca8a04;
+      background: #fefce8;
+      transform: translateY(-1px);
+    }
+    .filters button.active {
+      background: #15803d;
+      color: #fefce8;
+      border-color: #15803d;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
+      border: 1px solid #bbf7d0;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 6px 16px rgba(20, 83, 45, 0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(20, 83, 45, 0.14);
+      border-color: #eab308;
+    }
+    .tag, .region-tag {
+      display: inline-block;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+      background: #fef9c3;
+      color: #854d0e;
+      font-weight: 600;
+    }
+    .region-tag { background: #dcfce7; color: #166534; }
+    .plan p { margin: 6px 0; font-size: 14px; }
+    .book-btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 10px;
+      border: 0;
+      border-radius: 8px;
+      background: #15803d;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .book-btn:hover { background: #166534; }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: #3f6212;
+      padding: 20px 16px 32px;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 740px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 14px;
+      padding: 24px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      border: 0;
+      background: #f1f5f9;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .section-box {
+      border: 1px solid #d9f99d;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #f7fee7;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    label { display: block; font-size: 12px; font-weight: 600; color: #365314; margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .traveller-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+      background: #fff;
+    }
+    .confirm-btn {
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: #15803d;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .confirm-btn:hover { background: #166534; }
+    .download-btn {
+      border: 0;
+      border-radius: 8px;
+      background: #14532d;
+      color: #fef9c3;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .refund-btn {
+      border: 0;
+      border-radius: 8px;
+      background: #dc2626;
+      color: #fff;
+      padding: 9px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .refund-btn:hover { background: #b91c1c; }
+    .refund-account-box {
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px dashed #dc2626;
+      border-radius: 8px;
+      background: #fff5f5;
+      display: none;
+    }
+    .refund-account-box.open { display: block; }
+    .status-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .status-pill.partial { background: #fef9c3; color: #854d0e; }
+    .status-pill.refunded { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <header>
+    <div>SAFARWEEKEND · TRAVEL PLANNER</div>
+    <h1>SafarWeekend</h1>
+    <p>2–3 Day Weekend Getaways across India &amp; International Destinations</p>
+    <div class="header-actions">
+      <button class="header-btn" onclick="openBookingsManager()">
+        My Bookings &amp; Refunds (<span id="bookingCountBadge">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="side-rail left-rail" id="leftRail" aria-hidden="true">
+      <div class="quote-card">
+        <div class="quote-head">
+          <img class="avatar" alt="Weekend Host" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2315803d'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%23fef08a'/%3E%3Cpath d='M12 56c3-11 12-17 20-17s17 6 20 17' fill='%23fef9c3'/%3E%3C/svg%3E" />
+          <small style="margin:0;">Weekend Host · Delhi NCR</small>
+        </div>
+        <blockquote>“Not all those who wander are lost—some are just taking a weekend pause.”</blockquote>
+        <small>Slow mornings · Local chai · Shared stories</small>
+      </div>
+      <div class="quote-card">
+        <div class="quote-head">
+          <img class="avatar" alt="Trail Guide" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23166534'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%23fde047'/%3E%3Cpath d='M12 56c3-11 12-17 20-17s17 6 20 17' fill='%23fefce8'/%3E%3C/svg%3E" />
+          <small style="margin:0;">Trail Guide · Hills</small>
+        </div>
+        <blockquote>“A short journey often resets the longest week.”</blockquote>
+        <small>Weekend escapes across India</small>
+      </div>
+      <div class="quote-card">
+        <div class="quote-head">
+          <img class="avatar" alt="Story Curator" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23365314'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%23fef08a'/%3E%3Cpath d='M12 56c3-11 12-17 20-17s17 6 20 17' fill='%23fef9c3'/%3E%3C/svg%3E" />
+          <small style="margin:0;">Story Curator</small>
+        </div>
+        <blockquote>“Leave the deadlines at home; bring back stories worth retelling.”</blockquote>
+        <small>Fresh air · New horizons</small>
+      </div>
+
+      <!-- Left Bottom Cartoon Man pointing right toward Book Now -->
+      <div class="rail-pointer">
+        <svg viewBox="0 0 120 92" aria-hidden="true">
+          <ellipse cx="42" cy="84" rx="22" ry="5" fill="rgba(0,0,0,0.28)" />
+          <path d="M22 79c2-17 10-25 20-25s18 8 20 25z" fill="#eab308" />
+          <path d="M34 54l8 10 8-10" fill="#14532d" />
+          <circle cx="42" cy="34" r="15" fill="#fed7aa" />
+          <path d="M27 32c1-12 11-18 20-16 6 1 9 5 10 10-5-3-11-3-17-1-5 2-9 5-13 7z" fill="#1e293b" />
+          <circle cx="37" cy="34" r="2" fill="#0f172a" />
+          <circle cx="47" cy="34" r="2" fill="#0f172a" />
+          <path d="M38 41q4 4 8 0" stroke="#7c2d12" stroke-width="2.2" fill="none" stroke-linecap="round" />
+          <path d="M58 60h34" stroke="#fed7aa" stroke-width="9" stroke-linecap="round" />
+          <circle cx="96" cy="60" r="6" fill="#fed7aa" />
+          <path d="M101 60h13" stroke="#fef08a" stroke-width="5.5" stroke-linecap="round" />
+          <polygon points="118,60 110,55 110,65" fill="#fef08a" />
+        </svg>
+        <div class="rail-pointer-copy">
+          <strong>Plan Ready?</strong>
+          <span>Pick your weekend</span>
+          <span class="pointer-chip">Book Now →</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="container">
+      <div class="filters">
+        <button class="active" onclick="filterTrips('All', this)">All Trips</button>
+        <button onclick="filterTrips('2 Days', this)">2 Days</button>
+        <button onclick="filterTrips('3 Days', this)">3 Days</button>
+        <button onclick="filterTrips('India', this)">India</button>
+        <button onclick="filterTrips('International', this)">International</button>
+        <button onclick="filterTrips('Uttarakhand', this)">Uttarakhand</button>
+        <button onclick="filterTrips('Rajasthan', this)">Rajasthan</button>
+        <button onclick="filterTrips('Vaishnodevi', this)">Vaishno Devi</button>
+        <button onclick="filterTrips('Delhi', this)">Delhi</button>
+        <button onclick="filterTrips('Mumbai', this)">Mumbai</button>
+        <button onclick="filterTrips('Gujarat', this)">Gujarat</button>
+        <button onclick="filterTrips('Shirdi', this)">Shirdi</button>
+        <button onclick="filterTrips('Mathura', this)">Mathura</button>
+        <button onclick="filterTrips('Ayodhya', this)">Ayodhya</button>
+        <button onclick="filterTrips('Australia', this)">Australia</button>
+        <button onclick="filterTrips('Sweden', this)">Sweden</button>
+        <button onclick="filterTrips('France', this)">Paris</button>
+        <button onclick="filterTrips('Italy', this)">Italy</button>
+        <button onclick="filterTrips('South Africa', this)">South Africa</button>
+        <button onclick="filterTrips('New Zealand', this)">New Zealand</button>
+      </div>
+      <div id="tripsGrid" class="grid"></div>
+    </main>
+
+    <aside class="side-rail right-rail" id="rightRail" aria-hidden="true">
+      <div class="quote-card">
+        <div class="quote-head">
+          <img class="avatar" alt="Family Planner" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%2315803d'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%23fef08a'/%3E%3Cpath d='M12 56c3-11 12-17 20-17s17 6 20 17' fill='%23fef9c3'/%3E%3C/svg%3E" />
+          <small style="margin:0;">Family Planner</small>
+        </div>
+        <blockquote>“Collect moments across borders and temples, then bring the calm back home.”</blockquote>
+        <small>2–3 day escapes · Family memories</small>
+      </div>
+      <div class="quote-card">
+        <div class="quote-head">
+          <img class="avatar" alt="Global Concierge" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23166534'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%23fde047'/%3E%3Cpath d='M12 56c3-11 12-17 20-17s17 6 20 17' fill='%23fefce8'/%3E%3C/svg%3E" />
+          <small style="margin:0;">Global Concierge</small>
+        </div>
+        <blockquote>“Every return ticket carries a fresher perspective.”</blockquote>
+        <small>Curated global getaways</small>
+      </div>
+      <div class="quote-card">
+        <div class="quote-head">
+          <img class="avatar" alt="Weekend Desk" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23365314'/%3E%3Ccircle cx='32' cy='24' r='11' fill='%23fef08a'/%3E%3Cpath d='M12 56c3-11 12-17 20-17s17 6 20 17' fill='%23fef9c3'/%3E%3C/svg%3E" />
+          <small style="margin:0;">Weekend Desk</small>
+        </div>
+        <blockquote>“Two days away from routine can feel like a whole new season.”</blockquote>
+        <small>Pause · Explore · Return refreshed</small>
+      </div>
+
+      <!-- Right Bottom Cartoon Woman pointing left toward Book Now -->
+      <div class="rail-pointer right-pointer">
+        <svg viewBox="0 0 120 92" aria-hidden="true">
+          <ellipse cx="78" cy="84" rx="22" ry="5" fill="rgba(0,0,0,0.28)" />
+          <path d="M58 79c2-17 10-25 20-25s18 8 20 25z" fill="#22c55e" />
+          <path d="M70 54l8 11 8-11" fill="#fef08a" />
+          <circle cx="78" cy="34" r="15" fill="#fed7aa" />
+          <path d="M61 36c0-14 8-22 17-22s17 8 17 22c0 8-3 14-6 17-2-8-4-12-7-15-5-4-13-4-18 0-3 3-5 7-7 15-3-3-6-9-6-17z" fill="#451a03" />
+          <circle cx="73" cy="34" r="2" fill="#0f172a" />
+          <circle cx="83" cy="34" r="2" fill="#0f172a" />
+          <path d="M74 41q4 4 8 0" stroke="#9a3412" stroke-width="2.2" fill="none" stroke-linecap="round" />
+          <path d="M62 60H28" stroke="#fed7aa" stroke-width="9" stroke-linecap="round" />
+          <circle cx="24" cy="60" r="6" fill="#fed7aa" />
+          <path d="M19 60H6" stroke="#fef08a" stroke-width="5.5" stroke-linecap="round" />
+          <polygon points="2,60 10,55 10,65" fill="#fef08a" />
+        </svg>
+        <div class="rail-pointer-copy">
+          <strong>Seats Open!</strong>
+          <span>Tap a card now</span>
+          <span class="pointer-chip">← Book Now</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>SafarWeekend · Demo booking, receipt &amp; refund showcase (no real charges).</footer>
+
+  <div id="bookingModal" class="modal-backdrop">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('bookingModal')">&times;</button>
+      <div id="bookingFormView">
+        <h2 id="modalTitle">Book Trip</h2>
+        <p id="modalSub" style="color:#64748b;"></p>
+        <div class="section-box">
+          <div class="row">
+            <div>
+              <label for="membersInput">Members (1–25)</label>
+              <input type="number" id="membersInput" min="1" max="25" value="2" oninput="onMembersChange()" />
+            </div>
+            <div>
+              <label for="travelDate">Start Date</label>
+              <input type="date" id="travelDate" />
+            </div>
+          </div>
+          <div id="travellersContainer"></div>
+        </div>
+        <div class="section-box">
+          <label for="hotelSelect">Nearby Best Hotel</label>
+          <select id="hotelSelect" onchange="updateTotal()"></select>
+        </div>
+        <div class="section-box">
+          <label for="payMethod">Payment Method</label>
+          <select id="payMethod">
+            <option>UPI</option>
+            <option>Credit Card</option>
+            <option>Debit Card</option>
+            <option>NetBanking</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+          <span id="summaryBreakdown"></span>
+          <strong id="summaryTotal" style="font-size:18px;color:#14532d;"></strong>
+        </div>
+        <button class="confirm-btn" onclick="confirmBooking()">Confirm &amp; Pay (Demo)</button>
+      </div>
+
+      <div id="confirmationView" style="display:none;text-align:center;">
+        <h2 id="confirmTitle"></h2>
+        <p id="confirmDetails" style="text-align:left;line-height:1.6;"></p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
+          <button class="download-btn" onclick="downloadLatestReceipt()">Download Bill Receipt</button>
+          <button class="refund-btn" style="margin-top:0;" onclick="openBookingsManager(latestBookingId)">Cancel &amp; Refund</button>
+          <button class="book-btn" style="max-width:140px;margin-top:0;" onclick="closeModal('bookingModal')">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="bookingsModal" class="modal-backdrop">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('bookingsModal')">&times;</button>
+      <h2>My Bookings, Receipts &amp; Refunds</h2>
+      <div id="bookingsList"></div>
+    </div>
+  </div>
+
+  <script>
+    var BOOKINGS_KEY = "safarweekend_bookings_v1";
+    var latestBookingId = null;
+
+    var trips = [
+      { id: 1, name: "Rishikesh River & Yoga Escape", days: "2 Days", region: "India", stateKey: "Uttarakhand", location: "Uttarakhand, India", budget: "₹8,500 / person", basePrice: 8500, day1: "Laxman Jhula & Ganga Aarti.", day2: "Yoga & return.", hotels: [{ name: "Taj Rishikesh Resort", addon: 6500 }, { name: "Aloha on the Ganges", addon: 3800 }] },
+      { id: 2, name: "Rajasthan Heritage & Forts", days: "3 Days", region: "India", stateKey: "Rajasthan", location: "Jaipur & Udaipur, Rajasthan", budget: "₹12,000 / person", basePrice: 12000, day1: "Hawa Mahal & City Palace.", day2: "Amber Fort.", day3: "Albert Hall.", hotels: [{ name: "Rambagh Palace", addon: 9000 }, { name: "ITC Rajputana", addon: 4500 }] },
+      { id: 3, name: "Vaishno Devi Darshan & Katra", days: "2 Days", region: "India", stateKey: "Vaishnodevi", location: "Katra, J&K", budget: "₹7,500 / person", basePrice: 7500, day1: "Bhawan darshan.", day2: "Bhairon Mandir.", hotels: [{ name: "Welcomhotel Katra", addon: 5200 }, { name: "Lemon Tree Katra", addon: 3200 }] },
+      { id: 4, name: "Delhi Heritage & NCR Weekend", days: "2 Days", region: "India", stateKey: "Delhi", location: "New Delhi, Delhi", budget: "₹6,500 / person", basePrice: 6500, day1: "India Gate & CP.", day2: "Qutub Minar.", hotels: [{ name: "The Leela Palace", addon: 11000 }, { name: "Bloomrooms", addon: 2200 }] },
+      { id: 5, name: "Mumbai Marine Drive & Coast", days: "3 Days", region: "India", stateKey: "Mumbai", location: "Mumbai, Maharashtra", budget: "₹14,500 / person", basePrice: 14500, day1: "Gateway of India.", day2: "Elephanta Caves.", day3: "Juhu Beach.", hotels: [{ name: "Taj Mahal Palace", addon: 14000 }, { name: "Trident Nariman Point", addon: 8500 }] },
+      { id: 6, name: "Gujarat Statue of Unity & Gir", days: "3 Days", region: "India", stateKey: "Gujarat", location: "Ahmedabad & Kevadia, Gujarat", budget: "₹13,000 / person", basePrice: 13000, day1: "Sabarmati Ashram.", day2: "Statue of Unity.", day3: "Return.", hotels: [{ name: "Tent City Narmada", addon: 5800 }, { name: "Hyatt Regency", addon: 4900 }] },
+      { id: 7, name: "Shirdi Sai Baba Yatra", days: "2 Days", region: "India", stateKey: "Shirdi", location: "Shirdi, Maharashtra", budget: "₹6,800 / person", basePrice: 6800, day1: "Samadhi Mandir.", day2: "Shani Shingnapur.", hotels: [{ name: "Sun-n-Sand Shirdi", addon: 4200 }, { name: "Hotel Sai Miracle", addon: 1500 }] },
+      { id: 8, name: "Mathura & Vrindavan Dham", days: "2 Days", region: "India", stateKey: "Mathura", location: "Mathura & Vrindavan, UP", budget: "₹5,900 / person", basePrice: 5900, day1: "Janmabhoomi.", day2: "Banke Bihari & Prem Mandir.", hotels: [{ name: "Nidhivan Sarovar", addon: 3600 }, { name: "The Radha Ashok", addon: 2400 }] },
+      { id: 9, name: "Ayodhya Ram Mandir & Saryu", days: "2 Days", region: "India", stateKey: "Ayodhya", location: "Ayodhya, UP", budget: "₹7,200 / person", basePrice: 7200, day1: "Ram Mandir & Saryu Aarti.", day2: "Kanak Bhawan.", hotels: [{ name: "Rama Convention", addon: 2900 }, { name: "Hotel Krinoscco", addon: 1600 }] },
+      { id: 10, name: "Sydney Harbour & Coastline", days: "3 Days", region: "International", stateKey: "Australia", location: "Sydney, Australia", budget: "₹95,000 / person", basePrice: 95000, day1: "Opera House.", day2: "Bondi Walk.", day3: "Darling Harbour.", hotels: [{ name: "Park Hyatt Sydney", addon: 22000 }, { name: "Shangri-La Sydney", addon: 12000 }] },
+      { id: 11, name: "Stockholm Archipelago Escape", days: "3 Days", region: "International", stateKey: "Sweden", location: "Stockholm, Sweden", budget: "₹88,000 / person", basePrice: 88000, day1: "Gamla Stan.", day2: "Vasa Museum.", day3: "Boat tour.", hotels: [{ name: "Grand Hotel Stockholm", addon: 19000 }, { name: "At Six Stockholm", addon: 10500 }] },
+      { id: 12, name: "Paris Classics & Seine", days: "3 Days", region: "International", stateKey: "France", location: "Paris, France", budget: "₹85,000 / person", basePrice: 85000, day1: "Eiffel Tower.", day2: "Louvre.", day3: "Le Marais.", hotels: [{ name: "Hotel Plaza Athenee", addon: 24000 }, { name: "Pullman Tour Eiffel", addon: 12500 }] },
+      { id: 13, name: "Rome & Vatican Short Trip", days: "3 Days", region: "International", stateKey: "Italy", location: "Rome, Italy", budget: "₹80,000 / person", basePrice: 80000, day1: "Colosseum.", day2: "Vatican.", day3: "Piazza Navona.", hotels: [{ name: "Hotel Hassler Roma", addon: 20000 }, { name: "Artemide Hotel", addon: 10000 }] },
+      { id: 14, name: "Cape Town Table Mountain", days: "3 Days", region: "International", stateKey: "South Africa", location: "Cape Town, South Africa", budget: "₹78,000 / person", basePrice: 78000, day1: "Table Mountain.", day2: "Cape Point.", day3: "Kirstenbosch.", hotels: [{ name: "One and Only Cape Town", addon: 18500 }, { name: "The Table Bay", addon: 9500 }] },
+      { id: 15, name: "Queenstown Lakes & Fjords", days: "3 Days", region: "International", stateKey: "New Zealand", location: "Queenstown, New Zealand", budget: "₹1,05,000 / person", basePrice: 105000, day1: "Lake Wakatipu.", day2: "Milford Sound.", day3: "Arrowtown.", hotels: [{ name: "Eichardts Hotel", addon: 23000 }, { name: "QT Queenstown", addon: 12000 }] }
+    ];
+
+    var activeTrip = null;
+
+    function formatINR(n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); }
+    function loadBookings() { try { return JSON.parse(localStorage.getItem(BOOKINGS_KEY) || "[]"); } catch (e) { return []; } }
+    function saveBookings(list) {
+      localStorage.setItem(BOOKINGS_KEY, JSON.stringify(list));
+      var badge = document.getElementById("bookingCountBadge");
+      if (badge) badge.textContent = String(list.length);
+    }
+
+    function renderTrips(list) {
+      var grid = document.getElementById("tripsGrid");
+      grid.innerHTML = list.map(function (t) {
+        return (
+          '<div class="card"><div>' +
+            '<span class="tag">' + t.days + '</span>' +
+            '<span class="region-tag">' + t.region + '</span>' +
+            '<h3>' + t.name + '</h3>' +
+            '<p><small><strong>Location:</strong> ' + t.location + '</small></p>' +
+            '<p><strong>Est. Budget:</strong> ' + t.budget + '</p>' +
+            '<div class="plan">' +
+              '<p><strong>Day 1:</strong> ' + t.day1 + '</p>' +
+              '<p><strong>Day 2:</strong> ' + t.day2 + '</p>' +
+              (t.day3 ? '<p><strong>Day 3:</strong> ' + t.day3 + '</p>' : '') +
+            '</div>' +
+          '</div><button class="book-btn" onclick="openBooking(' + t.id + ')">Book Now</button></div>'
+        );
+      }).join("");
+    }
+
+    function filterTrips(criteria, btn) {
+      document.querySelectorAll(".filters button").forEach(function (b) { b.classList.remove("active"); });
+      if (btn) btn.classList.add("active");
+      if (criteria === "All") return renderTrips(trips);
+      if (criteria === "2 Days" || criteria === "3 Days") return renderTrips(trips.filter(function (t) { return t.days === criteria; }));
+      if (criteria === "India" || criteria === "International") return renderTrips(trips.filter(function (t) { return t.region === criteria; }));
+      renderTrips(trips.filter(function (t) { return String(t.stateKey).toLowerCase() === String(criteria).toLowerCase(); }));
+    }
+
+    function renderTravellerForms() {
+      var count = Math.max(1, Math.min(25, parseInt(document.getElementById("membersInput").value || "1", 10) || 1));
+      var html = "";
+      for (var i = 1; i <= count; i++) {
+        html +=
+          '<div class="traveller-card"><strong>Traveller ' + i + '</strong>' +
+          '<div class="row" style="margin-top:6px;">' +
+            '<input type="text" id="tName_' + i + '" placeholder="Full Name" />' +
+            '<input type="tel" id="tPhone_' + i + '" placeholder="Mobile (Lead required)" />' +
+          '</div>' +
+          '<div class="row" style="margin-top:6px;">' +
+            '<input type="text" id="tAadhaar_' + i + '" placeholder="ID Number (12 digits)" maxlength="14" />' +
+            '<select id="tGender_' + i + '"><option value="">Gender</option><option>Male</option><option>Female</option></select>' +
+            '<input type="number" id="tAge_' + i + '" placeholder="Age" min="1" max="120" />' +
+          '</div></div>';
+      }
+      document.getElementById("travellersContainer").innerHTML = html;
+    }
+
+    function onMembersChange() { renderTravellerForms(); updateTotal(); }
+
+    function openBooking(id) {
+      activeTrip = trips.find(function (t) { return t.id === id; });
+      if (!activeTrip) return;
+      document.getElementById("bookingFormView").style.display = "block";
+      document.getElementById("confirmationView").style.display = "none";
+      document.getElementById("modalTitle").textContent = activeTrip.name;
+      document.getElementById("modalSub").textContent = activeTrip.location + " · " + activeTrip.budget;
+      document.getElementById("membersInput").value = 2;
+      document.getElementById("hotelSelect").innerHTML = activeTrip.hotels.map(function (h, idx) {
+        return '<option value="' + idx + '">' + h.name + ' (+' + formatINR(h.addon) + '/person)</option>';
+      }).join("");
+      renderTravellerForms();
+      updateTotal();
+      document.getElementById("bookingModal").classList.add("open");
+    }
+
+    function updateTotal() {
+      if (!activeTrip) return;
+      var members = Math.max(1, Math.min(25, parseInt(document.getElementById("membersInput").value || "1", 10) || 1));
+      var hIdx = parseInt(document.getElementById("hotelSelect").value || "0", 10) || 0;
+      var hotel = activeTrip.hotels[hIdx] || { name: "Standard", addon: 0 };
+      document.getElementById("summaryBreakdown").textContent = members + " member(s) × " + formatINR(activeTrip.basePrice + hotel.addon);
+      document.getElementById("summaryTotal").textContent = formatINR((activeTrip.basePrice + hotel.addon) * members);
+    }
+
+    function confirmBooking() {
+      if (!activeTrip) return;
+      var count = Math.max(1, Math.min(25, parseInt(document.getElementById("membersInput").value || "1", 10) || 1));
+      var date = document.getElementById("travelDate").value || "To be decided";
+      var hIdx = parseInt(document.getElementById("hotelSelect").value || "0", 10) || 0;
+      var hotel = activeTrip.hotels[hIdx] || { name: "Standard", addon: 0 };
+      var perPerson = activeTrip.basePrice + hotel.addon;
+      var travellers = [];
+      for (var i = 1; i <= count; i++) {
+        travellers.push({
+          name: (document.getElementById("tName_" + i).value || "").trim() || ("Member " + i),
+          gender: document.getElementById("tGender_" + i).value || "N/A",
+          age: document.getElementById("tAge_" + i).value || "N/A",
+          idStatus: "[Aadhaar Redacted]",
+          cancelled: false,
+          refundAmount: 0
+        });
+      }
+      var booking = {
+        bookingId: "SW-" + Math.floor(100000 + Math.random() * 900000),
+        tripName: activeTrip.name,
+        location: activeTrip.location,
+        date: date,
+        hotelName: hotel.name,
+        payMethod: document.getElementById("payMethod").value,
+        perPerson: perPerson,
+        totalAmount: perPerson * count,
+        totalRefunded: 0,
+        status: "Confirmed",
+        travellers: travellers
+      };
+      latestBookingId = booking.bookingId;
+      var list = loadBookings();
+      list.unshift(booking);
+      saveBookings(list);
+      document.getElementById("bookingFormView").style.display = "none";
+      document.getElementById("confirmationView").style.display = "block";
+      document.getElementById("confirmTitle").textContent = "Booked: " + booking.bookingId;
+      document.getElementById("confirmDetails").innerHTML =
+        "Trip: " + booking.tripName + "<br>Date: " + booking.date + "<br>Hotel: " + booking.hotelName +
+        "<br>Payment: " + booking.payMethod + "<br>Members: " + count + "<br>Total: " + formatINR(booking.totalAmount);
+    }
+
+    function downloadReceiptById(bookingId) {
+      var b = loadBookings().find(function (x) { return x.bookingId === bookingId; });
+      if (!b) return;
+      var lines = [
+        "SAFARWEEKEND DEMO RECEIPT",
+        "Booking ID: " + b.bookingId,
+        "Trip: " + b.tripName,
+        "Date: " + b.date,
+        "Hotel: " + b.hotelName,
+        "Payment: " + b.payMethod,
+        "Paid: " + formatINR(b.totalAmount),
+        "Refunded: " + formatINR(b.totalRefunded || 0)
+      ];
+      b.travellers.forEach(function (t, i) {
+        lines.push((i + 1) + ". " + t.name + " (" + t.gender + ", " + t.age + ") - " + (t.cancelled ? "Refunded " + formatINR(t.refundAmount) : "Active"));
+      });
+      var blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "SafarWeekend-Receipt-" + b.bookingId + ".txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadLatestReceipt() { if (latestBookingId) downloadReceiptById(latestBookingId); }
+    function toggleRefundBox(bookingId) { var box = document.getElementById("refundBox_" + bookingId); if (box) box.classList.toggle("open"); }
+
+    function openBookingsManager(focusBookingId) {
+      closeModal("bookingModal");
+      var list = loadBookings();
+      var el = document.getElementById("bookingsList");
+      if (!list.length) {
+        el.innerHTML = "<p>No bookings yet.</p>";
+      } else {
+        el.innerHTML = list.map(function (b) {
+          var statusClass = b.status === "Refunded" ? "refunded" : (b.status === "Partially Refunded" ? "partial" : "");
+          var rows = b.travellers.map(function (t, idx) {
+            if (t.cancelled) return "<div><s>" + (idx + 1) + ". " + t.name + "</s> — Refunded " + formatINR(t.refundAmount) + "</div>";
+            return "<label style='display:flex;gap:8px;align-items:center;margin:4px 0;'><input type='checkbox' style='width:auto;' class='rcb_" + b.bookingId + "' value='" + idx + "' />" + (idx + 1) + ". " + t.name + " (" + t.gender + ", " + t.age + ")</label>";
+          }).join("");
+          var openClass = focusBookingId === b.bookingId ? "open" : "";
+          return (
+            '<div class="section-box">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                '<div><strong>' + b.bookingId + '</strong> · ' + b.tripName + '</div>' +
+                '<span class="status-pill ' + statusClass + '">' + b.status + '</span>' +
+              '</div>' +
+              '<div style="font-size:13px;margin-top:6px;">Paid: ' + formatINR(b.totalAmount) + ' · Refunded: ' + formatINR(b.totalRefunded || 0) + '</div>' +
+              '<div style="margin-top:8px;">' + rows + '</div>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' +
+                '<button class="download-btn" onclick="downloadReceiptById(\'' + b.bookingId + '\')">Download Bill Receipt</button>' +
+                (b.status !== "Refunded" ? '<button class="refund-btn" style="margin-top:0;" onclick="toggleRefundBox(\'' + b.bookingId + '\')">Cancel &amp; Refund</button>' : '') +
+              '</div>' +
+              (b.status !== "Refunded"
+                ? '<div id="refundBox_' + b.bookingId + '" class="refund-account-box ' + openClass + '">' +
+                    '<strong style="color:#991b1b;">Refund Account Details (Demo)</strong>' +
+                    '<div class="row" style="margin-top:8px;">' +
+                      '<div><label>Reason</label><select id="reason_' + b.bookingId + '"><option value="0.9">Emergency (90%)</option><option value="0.75">Standard (75%)</option></select></div>' +
+                      '<div><label>Refund Mode</label><select id="rmode_' + b.bookingId + '"><option>UPI</option><option>Bank Account</option></select></div>' +
+                    '</div>' +
+                    '<div class="row" style="margin-top:8px;">' +
+                      '<div><label>Holder Name</label><input type="text" id="rname_' + b.bookingId + '" /></div>' +
+                      '<div><label>UPI ID / Account No.</label><input type="text" id="racc_' + b.bookingId + '" /></div>' +
+                      '<div><label>IFSC</label><input type="text" id="rifsc_' + b.bookingId + '" /></div>' +
+                    '</div>' +
+                    '<button class="refund-btn" onclick="refundSelected(\'' + b.bookingId + '\')">Submit Refund Request</button>' +
+                  '</div>'
+                : '') +
+            '</div>'
+          );
+        }).join("");
+      }
+      document.getElementById("bookingsModal").classList.add("open");
+    }
+
+    function refundSelected(bookingId) {
+      var boxes = Array.prototype.slice.call(document.querySelectorAll(".rcb_" + bookingId + ":checked"));
+      if (!boxes.length) return alert("Select at least 1 member.");
+      var holder = (document.getElementById("rname_" + bookingId).value || "").trim();
+      var acc = (document.getElementById("racc_" + bookingId).value || "").trim();
+      if (!holder || !acc) return alert("Enter Holder Name and UPI ID / Account No.");
+      var rate = parseFloat(document.getElementById("reason_" + bookingId).value || "0.75");
+      var list = loadBookings();
+      var b = list.find(function (x) { return x.bookingId === bookingId; });
+      if (!b) return;
+      var count = 0;
+      boxes.forEach(function (cb) {
+        var idx = Number(cb.value);
+        if (b.travellers[idx] && !b.travellers[idx].cancelled) {
+          b.travellers[idx].cancelled = true;
+          b.travellers[idx].refundAmount = Math.round(b.perPerson * rate);
+          b.totalRefunded = (b.totalRefunded || 0) + b.travellers[idx].refundAmount;
+          count++;
+        }
+      });
+      if (!count) return;
+      b.status = b.travellers.every(function (t) { return t.cancelled; }) ? "Refunded" : "Partially Refunded";
+      saveBookings(list);
+      openBookingsManager(bookingId);
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    (function initInteractiveBackground() {
+      var mouse = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.3 };
+      window.addEventListener("mousemove", function (e) {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        document.documentElement.style.setProperty("--mx", e.clientX + "px");
+        document.documentElement.style.setProperty("--my", e.clientY + "px");
+      });
+
+      var canvas = document.getElementById("bgCanvas");
+      if (!canvas || !canvas.getContext) return;
+      var ctx = canvas.getContext("2d");
+      var particles = [];
+      var count = 34;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      for (var i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 2 + Math.random() * 3.5,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (var i = 0; i < particles.length; i++) {
+          var p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+          if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+          var dx = mouse.x - p.x;
+          var dy = mouse.y - p.y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 160 && dist > 1) {
+            p.x -= (dx / dist) * 0.5;
+            p.y -= (dy / dist) * 0.5;
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(21, 128, 61, 0.22)";
+          ctx.fill();
+
+          if (dist < 190) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = "rgba(161, 98, 7, " + (0.20 * (1 - dist / 190)).toFixed(3) + ")";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    renderTrips(trips);
+    saveBookings(loadBookings());
+  </script>
+</body>
+</html>
